@@ -82,7 +82,7 @@ class QuestionForm(forms.ModelForm):
         self.fields["material"].required=False
         self.fields["material"].queryset=StudyMaterial.objects.filter(user=user)
         self.fields["material"].empty_label="All study materials"
-    
+        self.fields["material"].label_from_instance = lambda obj: obj.file.name.split("/")[-1]
     def clean(self):
         cleaned_data=super().clean()
         

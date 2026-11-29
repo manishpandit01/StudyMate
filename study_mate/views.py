@@ -213,5 +213,13 @@ def ask_question_view(request):
     {
         "form":form,
         "recent_questions":recent_questions
-    } 
-    )
+    }) 
+    
+@login_required(login_url='login')
+def question_history_view(request):
+    questions = Question.objects.filter(
+        user=request.user
+    ).select_related(
+        "subject",
+        "material"
+    ).order_by("-created_at")
