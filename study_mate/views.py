@@ -223,3 +223,31 @@ def question_history_view(request):
         "subject",
         "material"
     ).order_by("-created_at")
+    
+    search_query=request.Get.get("q", "").strip()
+    if search_query:
+        questions=questions.filter(
+            Q(question_icontains=search_query)|
+            Q(subject__name__icontains=search_query)
+        )
+        
+    subject_id=request.Get.get("subject","")
+    if subject_id.isdigit():
+        questions=questions.filter(subject_id=subject_id)
+        
+    subjects=Subject.objects.filter(user=request.user)
+    
+    paginator=paginator(questions,5)
+    page_number=request.Get.get("page")
+    page_obj=paginator.get_page(page_number)
+    
+    return render(
+        request,
+        "study_mate/history.html",
+        {
+            "page_obj":page_obj,
+            "subjects":subjects,
+            "search_query":search_query,
+            "selected_subject":subject_id
+        }
+    )
