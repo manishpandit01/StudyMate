@@ -8,9 +8,12 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 
 from .forms import QuestionForm, StudyMaterialForm, SubjectForm
-from .models import Question, Subject
+from .models import Question, StudyMaterial, Subject
 from django.db.models import Q
 from django.core.paginator import Paginator
+from django.utils import timezone
+from django.db.models import Count,Q
+from datetime import timedelta
 
 # Create your views here.
 
@@ -251,4 +254,84 @@ def question_history_view(request):
             "search_query":search_query,
             "selected_subject":subject_id
         }
+        
     )
+
+@login_required(login_url='login')
+def analtyics_view(request):
+    user_questions=Question.objects.filter(user=request.user)
+    total_questions=user_questions.count()
+    unanswered_questions=user_questions.filter(
+        Q(answer__isnull=True)| Q(answer__exact="")
+    ).count()
+    materials_used=StudyMaterial.objects.filter(
+        user=request.user
+    ).count()
+    
+    subject_stats=(
+        user_questions.values("subject__name")
+        .annotate(total=Count("id"))
+        .order_by("-total")
+    )
+    
+    most_asked_subject=(
+        subject_stats[0]["subject__name"]
+        if subject_stats else "No question yet"
+    )
+    
+    most_asked_subject_count=(
+        subject_stats[0]["total"]
+        if subject_stats else 0
+    )
+    
+    questions_by_subject=[]
+    
+    for item in subject_stats:
+        item["percentage"]=round(
+            (item["total"]/total_questions)*100
+        ) if total_questions else 0
+        
+        questions_by_subject.append(item)
+        
+    today=timezone.localdate()
+    daily_questions=[]
+    
+    for i in range(6,-1,-1):
+        day=today-timedelta(days=i)
+        count=user_questions.filter(
+            created_at__date=day
+        ).count()
+        
+        daily_questions.append({
+            "label": day.strftime("%a"),
+            "total": count,
+            "height": max(count * 15, 5) if count else 5, 
+        })
+        
+    unanswered_question_list = (
+        user_questions
+        .filter(Q(answer__isnull=True) | Q(answer__exact=""))
+        .select_related("subject", "material")
+        .order_by("-created_at")
+    )
+
+    return render(
+        request,
+        "study_mate/analytics.html",
+        {
+            "total_questions": total_questions,
+            "most_asked_subject": most_asked_subject,
+            "most_asked_subject_count": most_asked_subject_count,
+            "unanswered_questions": unanswered_questions,
+            "materials_used": materials_used,
+            "questions_by_subject": questions_by_subject,
+            "daily_questions": daily_questions,
+            "unanswered_question_list": unanswered_question_list,
+
+            # Not implemented until topic extraction and
+            # retrieval evaluation are available.
+            "most_asked_topics": [],
+            "frequently_asked_topics": [],
+            "retrieval_quality": 0,
+        },
+    )    
