@@ -1,0 +1,190 @@
+{% extends "study_mate/base.html" %}
+
+{% block title %}Analytics & Reports | StudyMate
+{% endblock %}
+
+{% block content %}
+
+
+        <div class="page-heading">
+          <div>
+            <h1>Analytics &amp; Reports</h1>
+            <p>Understand your study activity and identify topics that need more attention.</p>
+          </div>
+          <div class="d-flex gap-2"><button class="btn btn-light btn-sm" onclick="window.print()"><i
+                class="bi bi-printer"></i> Print Report</button><button class="btn btn-outline-primary btn-sm"
+              onclick="window.print()"><i class="bi bi-download"></i> Download PDF</button></div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-label">Total Questions</div>
+              <div class="stat-value">{{total_questions|default:"0"}}</div>
+              <div class="stat-note text-primary">Question Submitted</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-label">Most Asked Subject</div>
+              <div class="stat-value fs-6">{{most_asked_subject|default:"No questions yet"}}</div>
+              <div class="stat-note">{{most_asked_subject_count|default:"0"}} question asked</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-label">Unanswered Questions</div>
+              <div class="stat-value">{{unanswered_questions|default:"0"}}</div>
+              <div class="stat-note text-danger">Needs review</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-label">Study Materials Used</div>
+              <div class="stat-value">{{materials_used|default:"0"}}</div>
+              <div class="stat-note">Active documents</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 section-space">
+          <section class="col-md-6">
+            <div class="panel h-100">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h2 class="panel-title">Questions Asked Over Time</h2>
+                  <p class="panel-subtitle">Daily query trends across the last 7 days</p>
+                </div><i class="bi bi-graph-up text-primary"></i>
+              </div>
+              <div class="activity-bars">
+                {% for day in daily_questions %}
+                <div class="activity-day">
+                  <div class="activity-bar" style="height:42px"></div>{{day.label}}
+                </div>
+               {% empty %}
+                <p class="small-muted">No question activity available yet.</p>
+                {% endfor %}
+
+              </div>
+            </div>
+          </section>
+
+          <section class="col-md-6">
+            <div class="panel h-100">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h2 class="panel-title">Questions by Subject</h2>
+                  <p class="panel-subtitle">Distribution across academic domains</p>
+                </div><i class="bi bi-bar-chart text-primary"></i>
+              </div>
+              <div class="mt-3">
+                 {% for item in questions_by_subject %}
+                <div class="d-flex justify-content-between small mb-1"><span>{{item.subject__name}}</span><span>
+                    {{item.total}} queries</span></div>
+                 <div class="topic-line mb-3">
+                        <span style="width: 24px"></span>
+                    </div>
+
+                {% empty %}
+                    <p class="small-muted">No subject question data available.</p>
+                {% endfor %}
+              </div>
+            </div>
+          </section>
+
+          <section class="col-md-6">
+            <div class="panel">
+              <h2 class="panel-title">Most Asked Topics</h2>
+              <p class="panel-subtitle mb-3">Topics discussed the most</p>
+              <div class="d-grid gap-2">
+                 {% for topic in most_asked_topics %}
+                <div class="d-flex align-items-center gap-2 small"><span style="width:75px">{{topic.name}}</span>
+                  <div class="topic-line flex-grow-1"><span style="width:85%"></span></div><span>18</span>
+                </div>
+                <span>{{ topic.total }}</span>
+              </div>
+               {% empty %}
+                    <p class="small-muted">No topic analytics available yet.</p>
+                {% endfor %}
+
+            </div>
+          </section>
+
+          <section class="col-md-6">
+            <div class="panel text-center">
+              <h2 class="panel-title text-start">Answer Retrieval Quality</h2>
+              <p class="panel-subtitle text-start">AI confidence and answer source matching</p>
+              <div class="display-5 fw-bold my-4">{{retrieval_quality|default:"0"}}%</div>
+              <div class="progress" style="height:7px">
+                <div class="progress-bar" style="width:94.2%"></div>
+              </div>
+              <p class="small-muted mt-3 mb-0">High accuracy across indexed document embeddings</p>
+            </div>
+          </section>
+        </div>
+
+
+        <section class="panel section-space">
+          <h2 class="panel-title">Frequently Asked Topics</h2>
+          <p class="panel-subtitle mb-3">Topics requiring more attention based on recurring queries</p>
+          {% for topic in frequently_asked_topics %}
+          <div class="source-card d-flex align-items-center justify-content-between gap-2 mb-2">
+            <div><strong>{{topic.name}}</strong>
+              <div class="small-muted">{{topic.total}} questions logged</div>
+            </div>
+            {% if topic.priority == "high" %}
+                <span class="badge-soft text-danger">
+                    High priority review recommended
+                </span>
+            {% elif topic.priority == "medium" %}
+                <span class="badge-soft">
+                    Medium priority
+                </span>
+            {% else %}
+                <span class="badge-soft badge-gray">
+                    Stable mastery
+                </span>
+            {% endif %}          
+          </div>
+           {% empty %}
+          <p class="small-muted">No frequently asked topics available yet.</p>
+          {% endfor %}
+
+         
+        </section>
+        <section class="panel section-space">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h2 class="panel-title">Unanswered Questions</h2>
+              <p class="panel-subtitle">Questions where uploaded material did not contain sufficient context.</p>
+            </div> <i class="bi bi-exclamation-circle text-danger"></i>
+
+    </div>
+
+    {% for question in unanswered_question_list %}
+
+        <div class="source-card mt-3">
+
+            <strong>{{ question.question }}</strong>
+
+            <div class="small-muted mt-1">
+                Insufficient context
+
+                {% if question.material %}
+                    • Source: {{ question.material.title }}
+                {% endif %}
+            </div>
+
+        </div>
+
+    {% empty %}
+        <div class="source-card mt-3">
+            <p class="small-muted mb-0">
+                No unanswered questions found.
+            </p>
+        </div>
+    {% endfor %}
+
+</section>
+
+{% endblock %}
