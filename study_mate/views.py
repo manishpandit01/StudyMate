@@ -10,6 +10,7 @@ from django.views.decorators.http import require_POST
 from .forms import QuestionForm, StudyMaterialForm, SubjectForm
 from .models import Question, Subject
 from django.db.models import Q
+from django.core.paginator import Paginator
 
 # Create your views here.
 
@@ -224,21 +225,21 @@ def question_history_view(request):
         "material"
     ).order_by("-created_at")
     
-    search_query=request.Get.get("q", "").strip()
+    search_query=request.GET.get("q", "").strip()
     if search_query:
         questions=questions.filter(
             Q(question_icontains=search_query)|
             Q(subject__name__icontains=search_query)
         )
         
-    subject_id=request.Get.get("subject","")
+    subject_id=request.GET.get("subject","")
     if subject_id.isdigit():
         questions=questions.filter(subject_id=subject_id)
         
     subjects=Subject.objects.filter(user=request.user)
     
-    paginator=paginator(questions,5)
-    page_number=request.Get.get("page")
+    paginator=Paginator(questions,5)
+    page_number=request.GET.get("page")
     page_obj=paginator.get_page(page_number)
     
     return render(
