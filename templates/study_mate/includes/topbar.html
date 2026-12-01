@@ -1,0 +1,13 @@
+ <header class="topbar">
+          <label class="top-search"
+            ><i class="bi bi-search"></i>
+            <input
+              placeholder="Search study materials..."
+              aria-label="Search study materials" /></label
+          ><button class="icon-button" aria-label="Notifications">
+            <i class="bi bi-bell"></i></button
+          ><button class="btn profile-button p-0">
+            <span class="avatar">{{ request.user.first_name|default:request.user.username|first|upper }}</span
+            ><span class="profile-name">{{ request.user.first_name|default:request.user.username }}</span>
+          </button>
+        </header>

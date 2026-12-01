@@ -12,5 +12,6 @@ urlpatterns = [
     path("upload/",views.upload_study_material_view,name="upload"),
     path("ask/",views.ask_question_view,name="ask_question"),
     path("history/", views.question_history_view, name="question_history"),
+    
 
 ]
