@@ -3,7 +3,7 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.contrib.auth.models import User
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 
@@ -334,4 +334,82 @@ def analtyics_view(request):
             "frequently_asked_topics": [],
             "retrieval_quality": 0,
         },
-    )    
+    )  
+    
+@login_required(login_url='login')
+def answer_detail_view(request, question_id):
+
+    question = get_object_or_404(
+        Question.objects.select_related("subject", "material"),
+        id=question_id,
+        user=request.user
+    )
+
+    return render(
+        request,
+        "study_mate/answer.html",
+        {
+            "question": question,
+            "sources": [],
+            "confidence_score": None,
+        }
+    )
+
+@login_required(login_url='login')
+def settings_view(request):
+    if request.method=="POST":
+        form_type=request.POST.get("form_type")
+        
+        if form_type=="profile":
+            full_name=request.POST.get("full_name","").strip()
+            email=request.POST.get("email","").strip().lower()
+            
+            if not full_name or not email:
+                messages.error(request,"Full name and email are required.")
+                
+            elif request.user.__class__.objects.filter(email__iexact=email).exclude(id=request.user.id).exists():
+                messages.error(request,"This email is already in use.")
+                
+            else:
+                name_parts=full_name.split(maxsplit=1)
+                request.user.first_name=name_parts[0]
+                request.user.last_name=name_parts[1] if len(name_parts)>1 else ""
+                request.user.email=email
+                request.user.save()
+                messages.success(request,"Profile updated successfully.")
+        elif form_type=="password":
+            current_password=request.POST.get("current_password","")
+            new_password=request.POST.get("new_password","")
+            confirm_password=request.POST.get("confirm_password","")
+            
+            if not request.user.check_password(current_password):
+                messages.error(request,"Current password is incorrect.")
+                
+            elif new_password!=confirm_password:
+                messages.error(request,"New password and confirm password do not match.")
+                
+            else:
+                try:
+                    validate_password(new_password, user=request.user)
+                    request.user.set_password(new_password)
+                    request.user.save()
+                    update_session_auth_hash(request, request.user)  # Keep the user logged in after password change
+                    messages.success(request,"Password updated successfully.")
+                except ValidationError as error:
+                    for message in error.messages:
+                        messages.error(request,message)
+        return redirect("settings")    
+    
+    
+    recent_questions = Question.objects.filter(
+        user=request.user
+    ).order_by("-created_at")[:5]
+                
+    recent_materials = StudyMaterial.objects.filter(
+        user=request.user
+    ).order_by("-uploaded_at")[:5]
+
+    return render(request,"study_mate/settings.html",{
+            "recent_questions":recent_questions,
+            "recent_materials":recent_materials,
+})
