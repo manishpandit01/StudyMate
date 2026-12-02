@@ -14,6 +14,7 @@ urlpatterns = [
     path("history/", views.question_history_view, name="question_history"),
     path("analytics/",views.analtyics_view,name="analtyics"),
     path("answer/<int:question_id>/",views.answer_detail_view,name="answer_question"),
+    path("settings/",views.settings_view,name="settings"),
     
 
 ]
