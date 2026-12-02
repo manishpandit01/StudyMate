@@ -166,6 +166,9 @@ def subject_detail_view(request, subject_id):
 
 @login_required(login_url='login')
 def upload_study_material_view(request):
+    uploaded_materials = StudyMaterial.objects.filter(
+        user=request.user
+    ).order_by('-uploaded_at')
     if request.method == "POST":
         form = StudyMaterialForm(request.POST, request.FILES, user=request.user)
         if form.is_valid():
@@ -184,7 +187,8 @@ def upload_study_material_view(request):
                 return redirect("subject_detail", subject_id=material.subject.id)    
     else:
         form = StudyMaterialForm(user=request.user)
-    return render(request, "study_mate/upload.html", {"form": form})
+    return render(request, "study_mate/upload.html", {"form": form,
+                                                      "uploaded_materials": uploaded_materials})
 
 @login_required(login_url='login')
 def ask_question_view(request):

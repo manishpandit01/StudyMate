@@ -85,52 +85,36 @@
 
           <aside class="col-xl-4">
             <div class="panel h-100">
-              <h2 class="panel-title">Processing Pipeline</h2>
+              <h2 class="panel-title">upload Study Material</h2>
               <p class="panel-subtitle mb-3">
-                Real-time status of AI document indexing and analysis.
+                View and download your study materials.
               </p>
+              {% for material in uploaded_materials %}
               <div class="pipeline-step">
                 <span class="pipeline-dot"><i class="bi bi-check"></i></span>
                 <div>
-                  <strong>Uploading...</strong>
+                  <strong>{{ material.title }}</strong>
                   <div class="small-muted">
-                    Securely transferring PDF file (2.4 MB)
-                  </div>
+                    {{material.file.name|cut:"study_material/"}}
                 </div>
               </div>
-              <div class="pipeline-step">
-                <span class="pipeline-dot"><i class="bi bi-file-text"></i></span>
-                <div>
-                  <strong>Extracting text...</strong>
-                  <div class="small-muted">
-                    Parsing vector fonts and graphics
-                  </div>
-                </div>
-              </div>
-              <div class="pipeline-step pending">
-                <span class="pipeline-dot"><i class="bi bi-list-task"></i></span>
-                <div>
-                  <strong>Creating study sections...</strong>
-                  <div class="small-muted">
-                    Generating flashcards &amp; summaries
-                  </div>
-                </div>
-              </div>
+                 <a href="{{ material.file.url }}"
+           download
+           class="text-primary"
+           title="Download file"
+           aria-label="Download {{ material.title }}">
+          <i class="bi bi-download fs-5"></i>
+        </a>
+      </div>
+    {% empty %}
+    <p class="small-muted">No study materials uploaded yet.</p>
+    {% endfor %}
+             
 
-              <div class="pipeline-step pending">
-                <span class="pipeline-dot"><i class="bi bi-check"></i></span>
-                <div>
-                  <strong>Ready!</strong>
-                  <div class="small-muted">
-                    Material available in My Subjects
-                  </div>
-
-                </div>
-              </div>
+        
               <div class="alert alert-light small-muted mt-3 mb-0">
-                <i class="bi bi-lightbulb text-primary"></i> StudyMate AI
-                automatically builds interactive quizzes from uploaded chapter
-                notes.
+                <i class="bi bi-lightbulb text-primary"></i> 
+                Your uploaded material are available for studying with studymate AI.
               </div>
             </div>
           </aside>
