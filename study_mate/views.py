@@ -364,17 +364,21 @@ def settings_view(request):
             full_name=request.POST.get("full_name","").strip()
             email=request.POST.get("email","").strip().lower()
             
-            if not full_name or not email:
-                messages.error(request,"Full name and email are required.")
-                
-            elif request.user.__class__.objects.filter(email__iexact=email).exclude(id=request.user.id).exists():
-                messages.error(request,"This email is already in use.")
-                
+            
+            
+            if not full_name and not email:
+                messages.error(request,"Please provide a full name or email to update your profile.")
             else:
-                name_parts=full_name.split(maxsplit=1)
-                request.user.first_name=name_parts[0]
-                request.user.last_name=name_parts[1] if len(name_parts)>1 else ""
-                request.user.email=email
+                if full_name:
+                    name_parts=full_name.split(maxsplit=1)
+                    request.user.first_name=name_parts[0]
+                    request.user.last_name=(name_parts[1] if len(name_parts)>1 else ""
+                    )    
+                if email:    
+                    if request.user.__class__.objects.filter(email__iexact=email).exclude(id=request.user.id).exists():
+                        messages.error(request,"This email is already in use.")
+                        return redirect("settings")
+                    request.user.email=email
                 request.user.save()
                 messages.success(request,"Profile updated successfully.")
         elif form_type=="password":
