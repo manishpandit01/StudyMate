@@ -22,6 +22,7 @@
               ><a href="{% url 'upload' %}" class="btn btn-primary btn-sm"
                 ><i class="bi bi-upload"></i> Upload Material</a
               >
+            
             </div>
           </div>
 
@@ -42,8 +43,9 @@
                 ></span>
                 <div>
                   <div class="stat-value">{{ total_questions }}</div>
-                  <div class="stat-note">Questions Answered</div>
+                  <div class="stat-note">Questions Asked</div>
                 </div>
+                
               </div>
             </div>
             <div class="col-md-4">
@@ -55,6 +57,7 @@
                 </div>
               </div>
             </div>
+            
           </div>
 
           <ul class="nav nav-tabs mt-4">
@@ -67,6 +70,11 @@
             <li class="nav-item">
               <a class="nav-link" href="{% url 'question_history' %}">Questions ({{ total_questions }})</a>
             </li>
+            
+            <li class="nav-item">
+             <a class="nav-link" href="{% if latest_answer %}{% url 'answer_detail' latest_answer.id %}{% else %}{% endif %}">
+     Answers
+    </a>
           </ul>
 
           <div class="row g-3 mt-1">

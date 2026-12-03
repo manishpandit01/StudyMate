@@ -182,6 +182,20 @@ def subject_detail_view(request, subject_id):
         user=request.user
     ).exclude(answer__isnull=True).exclude(answer="").count()
 
+    total_answered = Question.objects.filter(
+    subject=subject,
+    user=request.user
+    ).exclude(answer__isnull=True).exclude(answer="").order_by("-created_at").count()
+    
+    latest_answer = Question.objects.filter(
+    subject=subject,
+        user=request.user
+        ).exclude(
+        answer__isnull=True
+        ).exclude(
+        answer=""
+        ).order_by("-created_at").first()
+    
     total_topics = 0
 
     return render(request,
@@ -189,6 +203,8 @@ def subject_detail_view(request, subject_id):
                   {"subject": subject,
                    "total_materials": total_materials,
                    "total_questions": total_questions,
+                   "latest_answer": latest_answer,
+                   "total_answered": total_answered,
                    "total_topics": total_topics}
                   )
 
