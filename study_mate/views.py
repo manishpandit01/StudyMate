@@ -263,7 +263,7 @@ def question_history_view(request):
     search_query=request.GET.get("q", "").strip()
     if search_query:
         questions=questions.filter(
-            Q(question_icontains=search_query)|
+            Q(question__icontains=search_query)|
             Q(subject__name__icontains=search_query)
         )
         

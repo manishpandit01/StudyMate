@@ -61,7 +61,7 @@
               <div
                 class="d-flex justify-content-between align-items-center mb-3">
                 <h2 class="panel-title">Recent Questions</h2>
-                <a href="history.html" class="small">View all</a>
+                <a href="{% url 'question_history' %}" class="small">View all</a>
               </div>
               {% for item in recent_questions %}
               <article class="panel mb-2">
