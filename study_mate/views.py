@@ -107,6 +107,19 @@ def logout_view(request):
 
 @login_required(login_url='login')
 def subjects_view(request):
+    if request.method == "POST" and request.POST.get("action") == "delete":
+        subject_id = request.POST.get("subject_id")
+
+        subject = get_object_or_404(
+            Subject,
+            id=subject_id,
+            user=request.user
+        )
+
+        subject.delete()
+
+        messages.success(request, "Subject deleted successfully.")
+        return redirect("subjects")
     subjects = Subject.objects.filter(user=request.user)
     search_query = request.GET.get("q", "").strip()
     if search_query:
