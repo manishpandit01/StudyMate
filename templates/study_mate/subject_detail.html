@@ -4,11 +4,11 @@
 
 
           <div class="page-heading">
-            <div>
+            <div class="flex-grow-1">
               <span class="badge-soft text-uppercase">Subject Workspace</span>
               <span class="small-muted">• {{ subject.semester }} Semester</span>
               <h1 class="mt-1">{{ subject.name }}</h1>
-              <p>
+              <p class=""mb-0>
                 {% if subject.description %}
                   {{ subject.description }}
                 {% else %}
@@ -16,8 +16,8 @@
                 {% endif %}
               </p>
             </div>
-            <div class="d-flex gap-2">
-              <a href="ask.html" class="btn btn-outline-primary btn-sm"
+            <div class="d-flex gap-2 flex-shrink-0 align-items-start">
+              <a href="{% url 'ask_question' %}" class="btn btn-outline-primary btn-sm"
                 ><i class="bi bi-plus-lg"></i> Ask a Question</a
               ><a href="{% url 'upload' %}" class="btn btn-primary btn-sm"
                 ><i class="bi bi-upload"></i> Upload Material</a
@@ -30,7 +30,7 @@
               <div class="stat-card d-flex align-items-center gap-3">
                 <span class="stat-icon"><i class="bi bi-folder"></i></span>
                 <div>
-                  <div class="stat-value">12</div>
+                  <div class="stat-value">{{ total_materials }}</div>
                   <div class="stat-note">Study Materials</div>
                 </div>
               </div>
@@ -41,7 +41,7 @@
                   ><i class="bi bi-patch-question"></i
                 ></span>
                 <div>
-                  <div class="stat-value">84</div>
+                  <div class="stat-value">{{ total_questions }}</div>
                   <div class="stat-note">Questions Answered</div>
                 </div>
               </div>
@@ -50,7 +50,7 @@
               <div class="stat-card d-flex align-items-center gap-3">
                 <span class="stat-icon"><i class="bi bi-book-half"></i></span>
                 <div>
-                  <div class="stat-value">8</div>
+                  <div class="stat-value">{{ total_topics }}</div>
                   <div class="stat-note">Core Topics</div>
                 </div>
               </div>
@@ -59,13 +59,13 @@
 
           <ul class="nav nav-tabs mt-4">
             <li class="nav-item">
-              <a class="nav-link active" href="#overview">Overview</a>
+              <a class="nav-link active">Overview</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="upload.html">Study Materials (12)</a>
+              <a class="nav-link" href="{% url 'upload' %}">Study Materials ({{ total_materials }})</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="history.html">Questions (84)</a>
+              <a class="nav-link" href="{% url 'question_history' %}">Questions ({{ total_questions }})</a>
             </li>
           </ul>
 

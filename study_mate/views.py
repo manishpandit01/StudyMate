@@ -172,9 +172,24 @@ def subject_detail_view(request, subject_id):
         Subject,
         id=subject_id,
         user=request.user)
+    total_materials = StudyMaterial.objects.filter(
+        subject=subject,
+        user=request.user
+    ).count()
+
+    total_questions = Question.objects.filter(
+        subject=subject,
+        user=request.user
+    ).exclude(answer__isnull=True).exclude(answer="").count()
+
+    total_topics = 0
+
     return render(request,
                   "study_mate/subject_detail.html",
-                  {"subject": subject}
+                  {"subject": subject,
+                   "total_materials": total_materials,
+                   "total_questions": total_questions,
+                   "total_topics": total_topics}
                   )
 
 @login_required(login_url='login')
