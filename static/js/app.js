@@ -46,7 +46,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (fileInput && dropZone) {
     var showFile = function (file) {
       if (!file) return;
-      var allowedExtensions = ["pdf", ".docx"];
+      var allowedExtensions = [".pdf", ".docx"];
       var extension = file.name
         .toLowerCase()
         .substring(file.name.lastIndexOf("."));
@@ -117,23 +117,14 @@ document.addEventListener("DOMContentLoaded", function () {
       if (label) label.textContent = toggle.checked ? "On" : "Off";
     });
   });
+  // Analytics subject and topic bars
+document.querySelectorAll("[data-width]").forEach(function (element) {
+    var width = Number(element.dataset.width);
+
+    if (Number.isFinite(width)) {
+        element.style.width = Math.max(0, Math.min(width, 100)) + "%";
+    }
 });
-if (fileInput) {
-    fileInput.addEventListener("change", function () {
-        var file = fileInput.files[0];
 
-        if (file) {
-            if (fileName) {
-                fileName.textContent = file.name;
-            }
+});
 
-            if (fileSize) {
-                fileSize.textContent =
-                    (file.size / (1024 * 1024)).toFixed(2) + " MB";
-            }
-        } else {
-            if (fileName) fileName.textContent = "No file selected";
-            if (fileSize) fileSize.textContent = "";
-        }
-    });
-}

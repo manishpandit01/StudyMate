@@ -195,6 +195,10 @@ def subject_detail_view(request, subject_id):
         ).exclude(
         answer=""
         ).order_by("-created_at").first()
+        
+    all_questions = Question.objects.filter(
+        subject=subject,
+        user=request.user).order_by
     
     total_topics = 0
 
@@ -204,6 +208,7 @@ def subject_detail_view(request, subject_id):
                    "total_materials": total_materials,
                    "total_questions": total_questions,
                    "latest_answer": latest_answer,
+                   "all_questions": all_questions,
                    "total_answered": total_answered,
                    "total_topics": total_topics}
                   )

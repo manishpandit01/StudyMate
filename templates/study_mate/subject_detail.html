@@ -2,7 +2,6 @@
 {% block title %}{{ subject.name }} | StudyMate{% endblock %}
 {% block content %}
 
-
           <div class="page-heading">
             <div class="flex-grow-1">
               <span class="badge-soft text-uppercase">Subject Workspace</span>
@@ -78,84 +77,59 @@
           </ul>
 
           <div class="row g-3 mt-1">
-            <section class="col-lg-8">
-              <div class="panel">
-                <div class="d-flex justify-content-between">
+            <section class="col-12">
+              <div class="panel p-4">
+                <div class="mb-4">
                   <div>
-                    <h2 class="panel-title">Learning Activity (Last 7 Days)</h2>
+                    <h2 class="panel-title">Question & Answers</h2>
                     <p class="panel-subtitle">
-                      Hours spent reviewing materials and interacting with AI
-                      queries.
+                      All questions asked for <strong>{{ subject.name }}</strong>.
                     </p>
                   </div>
-                  <span class="small-muted">Active study streak: 5 days</span>
-                </div>
-                <div class="activity-bars">
-                  <div class="activity-day">
-                    <div class="activity-bar" style="height: 40px"></div>
-                    Mon
-                  </div>
-                  <div class="activity-day">
-                    <div class="activity-bar" style="height: 62px"></div>
-                    Tue
-                  </div>
-                  <div class="activity-day">
-                    <div
-                      class="activity-bar highlight"
-                      style="height: 100px"
-                    ></div>
-                    Wed
-                  </div>
-                  <div class="activity-day">
-                    <div class="activity-bar" style="height: 51px"></div>
-                    Thu
-                  </div>
-                  <div class="activity-day">
-                    <div class="activity-bar" style="height: 78px"></div>
-                    Fri
-                  </div>
-                  <div class="activity-day">
-                    <div class="activity-bar" style="height: 34px"></div>
-                    Sat
-                  </div>
-                  <div class="activity-day">
-                    <div class="activity-bar" style="height: 59px"></div>
-                    Sun
-                  </div>
-                </div>
-              </div>
-            </section>
-            <aside class="col-lg-4">
-              <div class="panel h-100">
-                <h2 class="panel-title">
-                  <i class="bi bi-stars text-primary"></i> AI Study Insights
-                </h2>
-                <p class="panel-subtitle mt-2">
-                  Based on your recent questions, you are focusing heavily on
-                  transport layer protocols and congestion control mechanisms.
-                </p>
-                <div class="source-card mt-3">
-                  <small>Recommended Next Topic</small>
-                  <div class="fw-semibold text-primary mt-1">
-                    TCP Reno vs. Vegas Congestion Avoidance
-                  </div>
-                </div>
-                <a href="ask.html" class="btn btn-light w-100 btn-sm mt-2"
-                  >Generate Practice Quiz</a
-                >
-              </div>
-            </aside>
-          </div>
+                  {% for question in all_questions %}
+                <div class="border rounded-3 p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-start gap-3">
+                        <div class="flex-grow-1">
+                            <span class="small text-muted">
+                                Question {{ forloop.counter }}
+                            </span>
 
-          <section class="panel section-space">
-            <h2 class="panel-title">Most Discussed Topics</h2>
-            <div class="d-flex flex-wrap gap-2 mt-3">
-              <span class="badge-soft"># OSI Layers &nbsp; 24 Qs</span
-              ><span class="badge-soft"># TCP/IP &nbsp; 18 Qs</span
-              ><span class="badge-soft"># BGP Routing &nbsp; 12 Qs</span
-              ><span class="badge-soft"># Subnetting &nbsp; 15 Qs</span
-              ><span class="badge-soft"># Wireshark &nbsp; 9 Qs</span
-              ><span class="badge-soft"># DNS &amp; DHCP &nbsp; 6 Qs</span>
+                            <h6 class="mt-2 mb-2">
+                                {{ question.question }}
+                            </h6>
+
+                            <small class="text-muted">
+                                {{ question.created_at|date:"M d, Y" }}
+                            </small>
+                        </div>
+
+                        <div class="text-end">
+                            {% if question.answer %}
+                                <span class="badge bg-success">Answered</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% endif %}
+
+                            <div class="mt-2">
+                                <a href="{% url 'answer_detail' question.id %}"
+                                   class="btn btn-sm btn-light">
+                                    View Answer
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted text-center py-4 mb-0">
+                    No questions have been asked for this subject yet.
+                </p>
+            {% endfor %}
+
+            <div class="small text-muted border-top pt-3 mt-2">
+                Total: {{ all_questions.count }} questions
             </div>
-          </section>
+        </div>
+    </section>
+</div>
+
        {% endblock %}
