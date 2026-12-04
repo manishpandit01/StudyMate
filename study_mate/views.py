@@ -172,15 +172,27 @@ def subject_detail_view(request, subject_id):
         Subject,
         id=subject_id,
         user=request.user)
+    
+    if request.method == "POST" and request.POST.get("action") == "delete_question":
+        question = get_object_or_404(
+            Question,
+            id=request.POST.get("question_id"),
+            subject=subject,
+            user=request.user
+        )
+
+        if not question.answer:
+            question.delete()
+            messages.success(request, "Question deleted successfully.")
+        else:
+            messages.error(request, "Answered questions cannot be deleted here.")
+
+        return redirect("subject_detail", subject_id=subject.id)
+    
     total_materials = StudyMaterial.objects.filter(
         subject=subject,
         user=request.user
     ).count()
-
-    total_questions = Question.objects.filter(
-        subject=subject,
-        user=request.user
-    ).exclude(answer__isnull=True).exclude(answer="").count()
 
     total_answered = Question.objects.filter(
     subject=subject,
@@ -206,7 +218,6 @@ def subject_detail_view(request, subject_id):
                   "study_mate/subject_detail.html",
                   {"subject": subject,
                    "total_materials": total_materials,
-                   "total_questions": total_questions,
                    "latest_answer": latest_answer,
                    "all_questions": all_questions,
                    "total_answered": total_answered,
