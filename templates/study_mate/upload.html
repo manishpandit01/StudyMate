@@ -85,7 +85,7 @@
 
           <aside class="col-xl-4">
             <div class="panel h-100">
-              <h2 class="panel-title">upload Study Material</h2>
+              <h2 class="panel-title">Upload Study Material</h2>
               <p class="panel-subtitle mb-3">
                 View and download your study materials.
               </p>
@@ -105,6 +105,21 @@
            aria-label="Download {{ material.title }}">
           <i class="bi bi-download fs-5"></i>
         </a>
+
+         <form method="POST"
+              action=""
+              onsubmit="return confirm('Are you sure you want to delete this study material?');">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete_material">
+            <input type="hidden" name="material_id" value="{{ material.id }}">
+
+            <button type="submit"
+                    class="btn btn-link text-danger p-0"
+                    title="Delete material">
+                <i class="bi bi-trash fs-5"></i>
+            </button>
+        </form>
+
       </div>
     {% empty %}
     <p class="small-muted">No study materials uploaded yet.</p>

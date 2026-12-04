@@ -226,6 +226,24 @@ def subject_detail_view(request, subject_id):
 
 @login_required(login_url='login')
 def upload_study_material_view(request):
+    
+    if request.method == "POST" and request.POST.get("action") == "delete_material":
+        material = get_object_or_404(
+            StudyMaterial,
+            id=request.POST.get("material_id"),
+            user=request.user
+        )
+
+        material.file.delete(save=False)
+        material.delete()
+
+        messages.success(request, "Study material deleted successfully.")
+        return redirect("upload")
+
+    uploaded_materials = StudyMaterial.objects.filter(
+        user=request.user
+    ).order_by('-uploaded_at')
+    
     uploaded_materials = StudyMaterial.objects.filter(
         user=request.user
     ).order_by('-uploaded_at')
