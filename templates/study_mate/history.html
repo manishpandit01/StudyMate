@@ -2,118 +2,119 @@
 {% block title %}Question History | StudyMate{% endblock %}
 {% block content %}
 
-          <div class="page-heading">
-            <div>
-              <h1>Question History</h1>
-              <p>
-                Review the questions you have asked and the answers you
-                received.
-              </p>
-            </div>
-            <a class="btn btn-primary btn-sm" href="{% url 'ask_question' %}"
-              ><i class="bi bi-plus-lg"></i> Ask New Question</a
-            >
-          </div>
-          <div class="toolbar mb-3 row g-2 align-items-center">
-           
-          <div class="col-md-6">
-  <form method="GET" class="input-group">
-    <span class="input-group-text bg-white border-end-0">
-      <i class="bi bi-search text-muted"></i>
-    </span>
+<div class="page-heading">
+  <div>
+    <h1>Question History</h1>
+    <p>
+      Review the questions you have asked and the answers you
+      received.
+    </p>
+  </div>
+  <a class="btn btn-primary btn-sm" href="{% url 'ask_question' %}"><i class="bi bi-plus-lg"></i> Ask New Question</a>
+</div>
 
-    <input
-      type="text"
-      name="q"
-      class="form-control border-start-0"
-      placeholder="Search questions..."
-      value="{{ search_query }}"
-    />
 
-    <button type="submit" class="btn btn-primary">
-      Search
-    </button>
-  </form>
-            </div>
+<div class="toolbar mb-3 row g-2 align-items-center">
+  <div class="col-md-6">
+    <form method="GET" class="input-group">
+      <span class="input-group-text bg-white border-end-0">
+        <i class="bi bi-search text-muted"></i>
+      </span>
+      <input type="text" name="q" class="form-control border-start-0" placeholder="Search questions..."
+        value="{{ search_query }}">
+         <input type="hidden" name="subject" value="{{ selected_subject }}">
+      <button type="submit" class="btn btn-primary">
+        Search
+      </button>
+    </form>
+  </div>
 
-            <div class="col-md-3">
-              <select class="form-select">
-                <option>All Subjects</option>
+    <div class="col-md-3">
+        <form method="GET">
+            <input type="hidden" name="q" value="{{ search_query }}">
+
+            <select name="subject" class="form-select" onchange="this.form.submit()">
+                <option value="">All Subjects</option>
+
                 {% for subject in subjects %}
-                  <option>{{ subject.name }}</option>
+                <option value="{{ subject.id }}"
+                    {% if selected_subject == subject.id|stringformat:"s" %}selected{% endif %}>
+                    {{ subject.name }}
+                </option>
                 {% endfor %}
-              </select>
-            </div>
+            </select>
+        </form>
+    </div>
+ 
+    <div class="col-md-3">
+        <select class="form-select">
+            <option>All Dates</option>
+            <option>Last 7 days</option>
+            <option>Last 30 days</option>
+        </select>
+    </div>
 
-            <div class="col-md-3">
-              <select class="form-select">
-                <option>All Dates</option>
-                <option>Last 7 days</option>
-                <option>Last 30 days</option>
-              </select>
-            </div>
-          </div>
-          <section class="panel p-0 overflow-hidden">
-            <div class="table-responsive">
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th class="ps-3">Question</th>
-                    <th>Subject</th>
-                    <th>Date</th>
-                    <th>Source Document</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for question in page_obj %}
-                  <tr class="history-row">
-                    <td class="ps-3">
-                      {{ question.question }}
-                    </td>
-                    <td><span class="badge-soft">{{ question.subject.name }}</span></td>
-                    <td>{{question.created_at|date:"d M Y"}}</td>
-                    <td>
-                      {% if question.material %}
-                   
-                      <i class="bi bi-file-earmark-pdf text-primary"></i>
-                      {{ question.material.title }}
-                         {% else %}
-                      <span class="text-muted">All study materials</span>
-                      {% endif %}
-                    </td>
-                    <td>
-                      {% if question.answer %}
-                      <span class="badge-soft badge-green"> Answered</span>
-                      {% else %}
-                      <span class="badge-soft badge-gray">Pending</span>
-                      {% endif %}
-                    </td>
+</div>
 
-                    <td>
-                      <a class="btn btn-light btn-sm" href="{% url 'answer_detail' question.id %}"
-                        >View <i class="bi bi-arrow-up-right"></i
-                      ></a>
-                    </td>
-                  </tr>
-                  {% empty %}
-                   <tr>
-                    <td colspan="6" class="text-center py-4">
-                        <p class="mb-1">No questions found.</p>
-                        <span class="small-muted">
-                            Start by asking your first question.
-                        </span>
-                    </td>
-                </tr>
-                {% endfor %}
-                </tbody>
-              </table>
-            </div>
-            <div
-              class="d-flex justify-content-between align-items-center p-3 border-top small-muted">
-              <span>Your question history</span>
-             
-            </div>
-          </section>
-       {% endblock %}
+<section class="panel p-0 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="ps-3">Question</th>
+          <th>Subject</th>
+          <th>Date</th>
+          <th>Source Document</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for question in page_obj %}
+        <tr class="history-row">
+          <td class="ps-3">
+            {{ question.question }}
+          </td>
+          <td><span class="badge-soft">{{ question.subject.name }}</span></td>
+          <td>{{question.created_at|date:"d M Y"}}</td>
+          <td>
+            {% if question.material %}
+
+            <i class="bi bi-file-earmark-pdf text-primary"></i>
+            {{ question.material.title }}
+            {% else %}
+            <span class="text-muted">All study materials</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if question.answer %}
+            <span class="badge-soft badge-green"> Answered</span>
+            {% else %}
+            <span class="badge-soft badge-gray">Pending</span>
+            {% endif %}
+          </td>
+
+          <td>
+            <a class="btn btn-light btn-sm" href="{% url 'answer_detail' question.id %}">View <i
+                class="bi bi-arrow-up-right"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="text-center py-4">
+            <p class="mb-1">No questions found.</p>
+            <span class="small-muted">
+              Start by asking your first question.
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="d-flex justify-content-between align-items-center p-3 border-top small-muted">
+    <span>Your question history</span>
+
+  </div>
+</section>
+{% endblock %}
