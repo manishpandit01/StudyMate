@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.http import request
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -94,6 +95,65 @@ def login_view(request):
 
 @login_required(login_url='login')
 def dashboard_view(request):
+    
+    total_subjects = Subject.objects.filter(
+        user=request.user
+    ).count()
+
+    total_materials = StudyMaterial.objects.filter(
+        user=request.user
+    ).count()
+
+    total_questions = Question.objects.filter(
+        user=request.user
+    ).count()
+
+    pending_review = Question.objects.filter(
+        user=request.user
+    ).filter(
+        Q(answer__isnull=True) | Q(answer__exact="")
+    ).count()
+
+    # Recent questions
+    recent_questions = Question.objects.filter(
+        user=request.user
+    ).select_related(
+        "subject", "material"
+    ).order_by("-created_at")[:5]
+
+    # Recent subjects
+    recent_subjects = Subject.objects.filter(
+        user=request.user
+    ).order_by("-created_at")[:3]
+
+    # Study activity for the last 7 days
+    today = timezone.localdate()
+    daily_questions = []
+
+    for i in range(6, -1, -1):
+        day = today - timedelta(days=i)
+
+        count = Question.objects.filter(
+            user=request.user,
+            created_at__date=day
+        ).count()
+
+        daily_questions.append({
+            "label": day.strftime("%a"),
+            "total": count,
+            "height": max(count * 15, 5) if count else 5,
+        })
+
+    context = {
+        "total_subjects": total_subjects,
+        "total_materials": total_materials,
+        "total_questions": total_questions,
+        "pending_review": pending_review,
+        "recent_questions": recent_questions,
+        "recent_subjects": recent_subjects,
+        "daily_questions": daily_questions,
+    }
+    
     return render(request, "study_mate/dashboard.html")
 
 
@@ -120,6 +180,7 @@ def subjects_view(request):
 
         messages.success(request, "Subject deleted successfully.")
         return redirect("subjects")
+    
     subjects = Subject.objects.filter(user=request.user)
     search_query = request.GET.get("q", "").strip()
     if search_query:
@@ -155,6 +216,8 @@ def subjects_view(request):
                 return redirect("subjects")
     else:
         form = SubjectForm()
+    
+    
 
     context = {
             "subjects": subjects,
