@@ -8,6 +8,8 @@ from django.contrib.auth import authenticate, login, logout, update_session_auth
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 
+from study_mate.utils.charts import create_weekly_activity_chart
+
 from .forms import QuestionForm, StudyMaterialForm, SubjectForm
 from .models import Question, StudyMaterial, Subject
 from django.db.models import Q
@@ -143,6 +145,8 @@ def dashboard_view(request):
             "total": count,
             "height": max(count * 15, 5) if count else 5,
         })
+        
+        weekly_chart = create_weekly_activity_chart(request.user)
 
     context = {
         "total_subjects": total_subjects,
@@ -152,6 +156,7 @@ def dashboard_view(request):
         "recent_questions": recent_questions,
         "recent_subjects": recent_subjects,
         "daily_questions": daily_questions,
+        "weekly_chart": weekly_chart,
     }
     
     return render(request, "study_mate/dashboard.html", context)

@@ -171,12 +171,12 @@
         Number of questions you asked during the last seven days.
     </p>
 
-    <div style="height: 300px;">
-        <canvas id="weeklyActivityChart"></canvas>
+    <div class="text-center">
+        <img src="data:image/png;base64,{{ weekly_chart }}" alt="Weekly Activity Chart" class="img-fluid" >
     </div>
 
 </section>
 
-  {{daily_question|json_script:"weekly-chart-data"}}
+ 
 
   {% endblock %}

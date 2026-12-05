@@ -3,6 +3,8 @@ import matplotlib
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
+import io
+import base64
 from datetime import timedelta
 from django.utils import timezone
 from django.db.models import Count
@@ -49,8 +51,25 @@ def create_weekly_activity_chart(user):
     ax.set_ylabel("Questions Asked")
     ax.set_xlabel("Days")
     ax.set_ylim(bottom=0)
-    ax.grid(axis="y", alpha=0.2)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_visible(False)
+    ax.spines["bottom"].set_visible(False)
+    
+# Remove tick marks
+    ax.tick_params(left=False, bottom=False)
 
     fig.tight_layout()
 
-    return fig
+    buffer = io.BytesIO()
+    fig.savefig(buffer, format="png", bbox_inches="tight")
+    buffer.seek(0)
+
+    chart_image = base64.b64encode(
+        buffer.getvalue()
+    ).decode("utf-8")
+
+    plt.close(fig)
+    buffer.close()
+
+    return chart_image
