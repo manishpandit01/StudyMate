@@ -154,7 +154,7 @@ def dashboard_view(request):
         "daily_questions": daily_questions,
     }
     
-    return render(request, "study_mate/dashboard.html")
+    return render(request, "study_mate/dashboard.html", context)
 
 
 @login_required(login_url='login')

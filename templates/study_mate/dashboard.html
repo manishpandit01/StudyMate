@@ -1,4 +1,3 @@
-
 {% extends "study_mate/base.html" %}
 
 {% block title %}Dashboard | StudyMate
@@ -6,261 +5,178 @@
 
 {% block content %}
 
-          <div class="page-heading">
-            <div>
-              <h1>Good morning, {{ request.user.first_name|default:request.user.username }}</h1>
-              <p>Continue your learning with your study materials.</p>
-            </div>
-            <span class="badge-soft"
-              ><i class="bi bi-stars"></i> Semester Active</span
-            >
-          </div>
+<div class="page-heading">
+  <div>
+    <h1>Good morning, {{ request.user.first_name|default:request.user.username }}</h1>
+    <p>Continue your learning with your study materials.</p>
+  </div>
+  <span class="badge-soft"><i class="bi bi-stars"></i> Semester Active</span>
+</div>
 
-          <div class="row g-3">
-            <div class="col-6 col-xl-3">
-              <article class="stat-card">
-                <div class="d-flex justify-content-between">
-                  <span class="stat-label">Total Subjects</span
-                  ><span class="stat-icon"><i class="bi bi-book"></i></span>
-                </div>
-                <div class="stat-value">6 active subjects</div>
-                <div class="stat-note text-primary">
-                  <i class="bi bi-graph-up-arrow"></i> +12% this semester
-                </div>
-              </article>
-            </div>
-            <div class="col-6 col-xl-3">
-              <article class="stat-card">
-                <div class="d-flex justify-content-between">
-                  <span class="stat-label">Study Materials</span
-                  ><span class="stat-icon"><i class="bi bi-folder"></i></span>
-                </div>
-                <div class="stat-value">24 PDF notes</div>
-                <div class="stat-note text-primary">
-                  <i class="bi bi-arrow-up-right"></i> 4 new this week
-                </div>
-              </article>
-            </div>
-            <div class="col-6 col-xl-3">
-              <article class="stat-card">
-                <div class="d-flex justify-content-between">
-                  <span class="stat-label">Questions Asked</span
-                  ><span class="stat-icon"
-                    ><i class="bi bi-patch-question"></i
-                  ></span>
-                </div>
-                <div class="stat-value">142 total queries</div>
-                <div class="stat-note">
-                  <i class="bi bi-clock"></i> 18 today
-                </div>
-              </article>
-            </div>
-            <div class="col-6 col-xl-3">
-              <article class="stat-card">
-                <div class="d-flex justify-content-between">
-                  <span class="stat-label">Pending Review</span
-                  ><span class="stat-icon"
-                    ><i class="bi bi-hourglass-split"></i
-                  ></span>
-                </div>
-                <div class="stat-value">3 pending review</div>
-                <div class="stat-note">Low priority</div>
-              </article>
-            </div>
-          </div>
+<div class="row g-3">
+  <div class="col-6 col-xl-3">
+    <article class="stat-card">
+      <div class="d-flex justify-content-between">
+        <span class="stat-label">Total Subjects</span><span class="stat-icon"><i class="bi bi-book"></i></span>
+      </div>
+      <div class="stat-value">{{ total_subjects }} Active subjects</div>
+       <div class="stat-note">Your registered subjects</div>
+      
+    </article>
+  </div>
+  <div class="col-6 col-xl-3">
+    <article class="stat-card">
+      <div class="d-flex justify-content-between">
+        <span class="stat-label">Study Materials</span><span class="stat-icon"><i class="bi bi-folder"></i></span>
+      </div>
+      <div class="stat-value">{{ total_materials }} Documents</div>
+       <div class="stat-note">Uploaded study materials</div>
+      
+    </article>
+  </div>
+  <div class="col-6 col-xl-3">
+    <article class="stat-card">
+      <div class="d-flex justify-content-between">
+        <span class="stat-label">Questions Asked</span><span class="stat-icon"><i
+            class="bi bi-patch-question"></i></span>
+      </div>
+      <div class="stat-value">{{ total_questions }} Total queries</div>
+      <div class="stat-note">Your asked questions</div>
+      
+    </article>
+  </div>
+  <div class="col-6 col-xl-3">
+    <article class="stat-card">
+      <div class="d-flex justify-content-between">
+        <span class="stat-label">Pending Review</span><span class="stat-icon"><i
+            class="bi bi-hourglass-split"></i></span>
+      </div>
+      <div class="stat-value">{{ pending_review }} Pending review</div>
+      <div class="stat-note">Low priority</div>
+    </article>
+  </div>
+</div>
 
-          <section
-            class="panel section-space"
-            style="background: linear-gradient(110deg, #f9fbff, #edf1ff)"
-          >
-            <div
-              class="d-flex gap-2 align-items-center text-primary small fw-semibold mb-1"
-            >
-              <i class="bi bi-stars"></i> RAG-Powered Assistant
-            </div>
-            <h2 class="panel-title">Ask something from your study materials</h2>
-            <p class="panel-subtitle mb-3">
-              Our AI assistant searches only your uploaded lecture notes and
-              textbooks to provide source-backed answers.
-            </p>
-            <form class="row g-2">
-              <div class="col-md-3">
-                <select class="form-select">
-                  <option>Data Structures &amp; Algorithms</option>
-                  <option>Computer Networks</option>
-                  <option>Operating Systems</option>
-                </select>
-              </div>
-              <div class="col-md-7">
-                <input
-                  class="form-control"
-                  required
-                  placeholder="e.g., Explain the time complexity of QuickSort in worst-case scenario..."
-                />
-              </div>
-              <div class="col-md-2 d-grid">
-                <button class="btn btn-primary" type="submit">
-                  <i class="bi bi-send"></i> Ask Question
-                </button>
-              </div>
-            </form>
-          </section>
-          <div class="row g-3 section-space">
-            <section class="col-lg-8">
-              <div class="panel h-100">
-                <div class="d-flex justify-content-between mb-3">
-                  <h2 class="panel-title">Recent Questions</h2>
-                  <a href="history.html" class="small"
-                    >View all <i class="bi bi-arrow-right"></i
-                  ></a>
-                </div>
-                <div class="table-responsive">
-                  <table class="table">
-                    <thead>
-                      <tr>
-                        <th>Query</th>
-                        <th>Subject</th>
-                        <th>Date</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>
-                          What is the difference between clustered and
-                          non-clustered indexes?
-                        </td>
-                        <td>Database Systems</td>
-                        <td>Oct 24, 2026</td>
-                        <td>
-                          <span class="badge-soft badge-green">Answered</span>
-                        </td>
-                        <td><a href="answer.html">View answer</a></td>
-                      </tr>
-                      <tr>
-                        <td>
-                          Explain deadlock prevention algorithms in operating
-                          systems.
-                        </td>
-                        <td>Operating Systems</td>
-                        <td>Oct 23, 2026</td>
-                        <td>
-                          <span class="badge-soft badge-green">Answered</span>
-                        </td>
-                        <td><a href="answer.html">View answer</a></td>
-                      </tr>
-                      <tr>
-                        <td>
-                          How does Dijkstra's algorithm handle negative edges?
-                        </td>
-                        <td>Data Structures</td>
-                        <td>Oct 22, 2026</td>
-                        <td>
-                          <span class="badge-soft badge-green">Answered</span>
-                        </td>
-                        <td><a href="answer.html">View answer</a></td>
-                      </tr>
-                      <tr>
-                        <td>
-                          What are the ACID properties in database transactions?
-                        </td>
-                        <td>Database Systems</td>
-                        <td>Oct 21, 2026</td>
-                        <td>
-                          <span class="badge-soft badge-green">Answered</span>
-                        </td>
-                        <td><a href="answer.html">View answer</a></td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </section>
-            <section class="col-lg-4">
-              <div class="panel h-100">
-                <div class="d-flex justify-content-between">
-                  <h2 class="panel-title">Your Study Activity</h2>
-                  <span class="small-muted">Last 7 days</span>
-                </div>
-                <p class="panel-subtitle">Questions asked per day</p>
-                <div class="activity-bars">
-                  <div class="activity-day">
-                    <div class="activity-bar" style="height: 46px"></div>
-                    Mon
-                  </div>
-                  <div class="activity-day">
-                    <div class="activity-bar" style="height: 72px"></div>
-                    Tue
-                  </div>
-                  <div class="activity-day">
-                    <div class="activity-bar" style="height: 92px"></div>
-                    Wed
-                  </div>
-                  <div class="activity-day">
-                    <div class="activity-bar" style="height: 61px"></div>
-                    Thu
-                  </div>
-                  <div class="activity-day">
-                    <div class="activity-bar" style="height: 91px"></div>
-                    Fri
-                  </div>
-                  <div class="activity-day">
-                    <div class="activity-bar" style="height: 88px"></div>
-                    Sat
-                  </div>
-                  <div class="activity-day">
-                    <div class="activity-bar" style="height: 82px"></div>
-                    Sun
-                  </div>
-                </div>
-                <div class="small-muted mt-2">
-                  Weekly peak: Friday (30 questions)
-                </div>
-              </div>
-            </section>
-          </div>
-          <section class="section-space">
-            <div class="d-flex justify-content-between mb-3">
-              <h2 class="panel-title">Continue Studying</h2>
-              <a href="subjects.html" class="small"
-                >All subjects <i class="bi bi-arrow-right"></i
-              ></a>
-            </div>
-            <div class="row g-3">
-              <div class="col-md-4">
-                <article class="subject-card">
-                  <span class="stat-icon"><i class="bi bi-code"></i></span>
-                  <h3>Data Structures &amp; Algorithms</h3>
-                  <p>6 materials • 48 questions asked</p>
-                  <a class="btn btn-light w-100 btn-sm" href="subject.html"
-                    >Open Subject <i class="bi bi-arrow-right"></i
-                  ></a>
-                </article>
-              </div>
-              <div class="col-md-4">
-                <article class="subject-card">
-                  <span class="stat-icon"><i class="bi bi-terminal"></i></span>
-                  <h3>Operating Systems</h3>
-                  <p>5 materials • 36 questions asked</p>
-                  <a class="btn btn-light w-100 btn-sm" href="subject.html"
-                    >Open Subject <i class="bi bi-arrow-right"></i
-                  ></a>
-                </article>
-              </div>
-              <div class="col-md-4">
-                <article class="subject-card">
-                  <span class="stat-icon"><i class="bi bi-server"></i></span>
-                  <h3>Database Management Systems</h3>
-                  <p>7 materials • 42 questions asked</p>
-                  <a class="btn btn-light w-100 btn-sm" href="subject.html"
-                    >Open Subject <i class="bi bi-arrow-right"></i
-                  ></a>
-                </article>
-              </div>
-            </div>
-          </section>
-        </div>
-      </main>
+<section class="panel section-space" style="background: linear-gradient(110deg, #f9fbff, #edf1ff)">
+  <div class="d-flex gap-2 align-items-center text-primary small fw-semibold mb-1">
+    <i class="bi bi-stars"></i> RAG-Powered Assistant
+  </div>
+  <h2 class="panel-title">Ask something from your study materials</h2>
+  <p class="panel-subtitle mb-3">
+    Our AI assistant searches only your uploaded lecture notes and
+    textbooks to provide source-backed answers.
+  </p>
+
+  <a href="{% url 'ask_question' %}" class="btn btn-primary">
+    <i class="bi bi-send"></i> Ask Question
+  </a>
+  </section>
+
+  <section class="panel section-space">
+      <div class="d-flex justify-content-between mb-3">
+        <h2 class="panel-title">Recent Questions</h2>
+
+        <a href="{% url 'question_history' %}" class="small">
+          View all
+          <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+
+
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Query</th>
+              <th>Subject</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for question in recent_questions %}
+            <tr>
+              <td>{{ question.question|truncatewords:55 }}</td>
+              <td>{{ question.subject.name }}</td>
+              <td>{{ question.created_at|date:"M d, Y" }}</td>
+              <td>
+                {% if question.answer %}
+                <span class="badge-soft badge-green">Answered</span>
+                {% else %}
+                <span class="badge-soft badge-warning">Pending</span>
+                {% endif %}
+              </td>
+              <td><a href="{% url 'answer_detail' question.id %}">View answer</a></td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="text-center"><i class="bi bi-chat-square-text"></i>
+                <p class="mb-2 mt-2">No recent questions found.</p>
+                <a href="{% url 'ask_question' %}" class="btn btn-primary">Ask your first question</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+  </section>
+  
+  <section class="section-space">
+
+    <div class="d-flex justify-content-between mb-3">
+
+      <h2 class="panel-title">
+        Continue Studying
+      </h2>
+
+      <a href="{% url 'subjects' %}" class="small">
+        All subjects
+        <i class="bi bi-arrow-right"></i>
+      </a>
+
     </div>
-   {% endblock %}
+
+
+
+    <div class="row g-3">
+      {% for subject in recent_subjects %}
+      <div class="col-md-4">
+        <article class="subject-card">
+          <span class="stat-icon"><i class="bi bi-book"></i></span>
+          <h3>{{ subject.name }}</h3>
+          <p>{{ subject.description|default:"No description available."|truncatewords:20 }}</p>
+          <a class="btn btn-light w-100 btn-sm" href="{% url 'subject_detail' subject.id %}">
+            Open Subject <i class="bi bi-arrow-right"></i>
+          </a>
+        </article>
+      </div>
+      {% empty %}
+
+      <div class="col-12">
+        <i class="bi bi-book fs-2"></i>
+        <h3 class="panel-title mt-2">No subjects yet.</h3>
+        <p class="panel-subtitle">You haven't added any subjects yet.</p>
+        <a href="{% url 'subjects' %}" class="btn btn-primary">Add subject</a>
+      </div>
+    {% endfor %}
+    </div>
+
+  </section>
+
+  <section class="panel section-space">
+
+    <h2 class="panel-title">Learning Activity (Last 7 Days)</h2>
+    <p class="panel-subtitle">
+        Number of questions you asked during the last seven days.
+    </p>
+
+    <div style="height: 300px;">
+        <canvas id="weeklyActivityChart"></canvas>
+    </div>
+
+</section>
+
+  {{daily_question|json_script:"weekly-chart-data"}}
+
+  {% endblock %}
