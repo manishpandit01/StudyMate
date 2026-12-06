@@ -1,3 +1,5 @@
+import re
+
 from django.contrib import messages
 from django.http import request
 from django.shortcuts import get_object_or_404, render, redirect
@@ -56,6 +58,10 @@ def signup_view(request):
                 messages.error(request, message)
             return render(request, "study_mate/signup.html")
 
+        if not full_name.replace(" ", "").isalpha():
+            messages.error(request, "Name should contain only letters and spaces.")
+            return render(request, "study_mate/signup.html")
+        
         User.objects.create_user(
             username=email,
             email=email,

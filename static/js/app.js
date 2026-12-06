@@ -7,11 +7,15 @@ document.addEventListener("DOMContentLoaded", function () {
           button.getAttribute("data-password-toggle"),
         );
         if (!input) return;
-        input.type = input.type === "password" ? "text" : "password";
-        button.innerHTML =
-          input.type === "password"
-            ? '<i class="bi bi-eye"></i>'
-            : '<i class="bi bi-eye-slash"></i>';
+        if (input.type === "password") {
+          input.type = "text";
+          button.innerHTML = '<i class="bi bi-eye-slash"></i>';
+          button.setAttribute("aria-label", "Hide password");
+        } else {
+          input.type = "password";
+          button.innerHTML = '<i class="bi bi-eye"></i>';
+          button.setAttribute("aria-label", "Show password");
+        }
       });
     });
 

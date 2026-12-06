@@ -676,6 +676,7 @@ textarea {
   top: 50%;
   transform: translateY(-50%);
   border: 0;
+  cursor: pointer;
   color: #8290a5;
   background: transparent;
 }
