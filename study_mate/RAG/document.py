@@ -56,7 +56,7 @@ def extract_docx_text(file_path):
             row_text=[]
             
             for cell in row.cells:
-                cell_text=cell.tetx.strip()
+                cell_text=cell.text.strip()
                 
                 if cell_text:
                     row_text.append(cell_text)
@@ -92,7 +92,7 @@ def extract_document_text(file_path):
     
     else:
         raise ValueError(
-            "Unsopported file format."
+            "Unsupported file format."
             "Only Pdf and docx files are supported."
         )
     
