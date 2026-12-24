@@ -6,7 +6,7 @@ def retrieve_relevant_chunks(
     chunks,
     tfidf_matrix,
     question_vector,
-    top_k=3
+    top_k=3,
 ):
     """
     Retrieve the most relevant document chunks
