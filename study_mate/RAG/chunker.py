@@ -1,55 +1,25 @@
+from itertools import groupby
 
-def chunk_documents(
-    extracted_data,
-    chunk_size=500,
-    overlap=100
-):
-    """
-    Divide extracted document text into overlapping chunks.
-
-    Preserve source information such as page number,
-    document location and file type.
-    """
-
-    if chunk_size <= 0:
-        raise ValueError("chunk_size must be greater than zero.")
-
-    if overlap < 0 or overlap >= chunk_size:
-        raise ValueError(
-            "overlap must be non-negative and smaller than chunk_size."
-        )
+def chunk_documents(extracted_data, chunk_size=120, overlap=30):
+    if chunk_size <= 0 or not 0 <= overlap < chunk_size:
+        raise ValueError("Need chunk_size > 0 and 0 <= overlap < chunk_size.")
 
     chunks = []
+    key = lambda s: (s.get("file_type"), s.get("page_number"))
 
-    for section in extracted_data:
+    for (file_type, page_number), sections in groupby(extracted_data, key):
+        words = [(w, s.get("location")) for s in sections for w in s["text"].split()]
 
-        text = section["text"].strip()
-
-        if not text:
-            continue
-
-        words = text.split()
-
-        start = 0
-
-        while start < len(words):
-
-            end = start + chunk_size
-
-            chunk_text = " ".join(words[start:end])
-
-            if chunk_text.strip():
-
-                chunks.append({
-                    "text": chunk_text,
-                    "page_number": section.get("page_number"),
-                    "location": section.get("location"),
-                    "file_type": section.get("file_type")
-                })
-
-            if end >= len(words):
+        for start in range(0, len(words), chunk_size - overlap):
+            piece = words[start:start + chunk_size]
+            first, last = piece[0][1], piece[-1][1]
+            chunks.append({
+                "text": " ".join(w for w, _ in piece),
+                "page_number": page_number,
+                "location": first if first == last else f"{first} to {last}",
+                "file_type": file_type,
+            })
+            if start + chunk_size >= len(words):
                 break
-
-            start = end - overlap
 
     return chunks

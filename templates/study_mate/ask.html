@@ -13,7 +13,7 @@
 
           <div class="row g-4">
             <section class="col-lg-8">
-              <form class="panel" method="POST" action="{% url 'ask_question' %}">
+              <form id="ask-form" class="panel" method="POST" action="{% url 'ask_question' %}">
                 {% csrf_token %}
                 <div class="row g-3">
                   <div class="col-md-6">
@@ -25,8 +25,7 @@
                   </div>
                   
                   <div class="col-md-6">
-                    <label class="form-label" for="id_material"
-                      >Optional Document</label>
+                    <label class="form-label" for="id_material">Study Document</label>
                      {{form.material}}
                     {% for error in form.material.errors %}
                     <div class="text-danger small">{{error}}</div>
@@ -83,4 +82,11 @@
                     {% endfor %}
             </aside>
           </div>
+          <script>
+  document.getElementById("ask-form").addEventListener("submit", function () {
+    const button = this.querySelector('button[type="submit"]');
+    button.disabled = true;
+    button.textContent = "Generating answer...";
+  });
+</script>
         {% endblock %}

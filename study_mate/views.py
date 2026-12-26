@@ -20,6 +20,8 @@ from django.utils import timezone
 from django.db.models import Count,Q
 from datetime import timedelta
 
+from .rag.pipeline import answer_question
+
 # Create your views here.
 
 
@@ -284,7 +286,7 @@ def subject_detail_view(request, subject_id):
         
     all_questions = Question.objects.filter(
         subject=subject,
-        user=request.user).order_by
+        user=request.user).order_by("-created_at")
     
     total_topics = 0
 
@@ -355,11 +357,22 @@ def ask_question_view(request):
             question.user=request.user
             question.save()
             
-            messages.success(
-                request,
-                "Your question has been submitted successfully."
-            )
-            return redirect("ask_question")
+            if not question.material:
+                messages.error(request, "Please select a study material to get an answer.")
+                return redirect("ask_question")
+
+            try:
+                result = answer_question(question.material.file.path, question.question)
+            except Exception as error:
+                print("RAG error:", error)
+                messages.error(request, "Your question was saved, but it could not be answered.")
+                return redirect("ask_question")
+            
+            question.answer = result["answer"]
+            question.sources=result["sources"]
+            question.save(update_fields=["answer","sources"])
+            request.session[f"sources_{question.id}"] = result["sources"]
+            return redirect("answer_detail", question_id=question.id)
     else:
         form=QuestionForm(user=request.user)
         
@@ -506,7 +519,7 @@ def answer_detail_view(request, question_id):
         "study_mate/answer.html",
         {
             "question": question,
-            "sources": [],
+            "sources": question.sources,
             "confidence_score": None,
         }
     )

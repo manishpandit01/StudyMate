@@ -57,6 +57,7 @@ class Question(models.Model):
                                null=True,blank=True,related_name="questions")
     question=models.TextField()
     answer=models.TextField(blank=True)
+    sources=models.JSONField(default=list, blank=True)
     created_at=models.DateTimeField(auto_now_add=True)
     
     def __str__(self):
