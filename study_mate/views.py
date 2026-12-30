@@ -1,4 +1,5 @@
 import re
+from tkinter import N
 
 from django.contrib import messages
 from django.http import request
@@ -87,8 +88,12 @@ def login_view(request):
             messages.error(request, "Please enter email and password.")
             return render(request, "study_mate/login.html")
 
-        user = authenticate(request, username=email, password=password)
-
+        user_obj = User.objects.filter(email__iexact=email).first()
+        if user_obj:
+            user = authenticate(request, username=user_obj.username, password=password)
+        else:
+            user=None
+            
         if user is not None:
             login(request, user)
 

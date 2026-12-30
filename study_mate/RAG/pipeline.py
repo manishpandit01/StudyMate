@@ -1,12 +1,17 @@
 from functools import lru_cache
 from pathlib import Path
 
+from sentence_transformers import CrossEncoder
+
 from .chunker import chunk_documents
 from .document import extract_document_text
 from .generator import generate_answer
 from .retriever import retrieve_relevant_chunks
 from .vectorizer import create_tfidf_vectors, transform_question
 
+@lru_cache(maxsize=1)
+def _reranker():
+    return CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
 
 @lru_cache(maxsize=5)
 def _build_index(file_path, modified_time):
@@ -20,8 +25,9 @@ def _build_index(file_path, modified_time):
     if not chunks:
         raise ValueError("No readable text found in this document.")
 
+    pages = {s["page_number"]: s["text"] for s in data if s["page_number"]}
     model, matrix = create_tfidf_vectors(chunks)
-    return chunks, model, matrix
+    return chunks,pages, model, matrix
 
 
 def answer_question(file_path, question):
@@ -31,21 +37,35 @@ def answer_question(file_path, question):
         raise ValueError("Question cannot be empty.")
 
     path = Path(file_path)
-    chunks, model, matrix = _build_index(str(path), path.stat().st_mtime)
+    chunks,pages, model, matrix = _build_index(str(path), path.stat().st_mtime)
 
     question_vector = transform_question(model, question)
     results = retrieve_relevant_chunks(
-        chunks, matrix, question_vector, top_k=5, min_similarity=0.25
+        chunks, matrix, question_vector, top_k=20, min_similarity=0.2
     )
+    if results:
+        scores = _reranker().predict([(question, r["text"]) for r in results])
+        ranked = sorted(zip(scores, results), key=lambda x: x[0], reverse=True)
+        results = [r for _, r in ranked]
+
+    context, seen = [], set()
+    for r in results:
+        page = r.get("page_number")
+        if page is None:
+            if len(context) < 6:
+                context.append(r)
+        elif page not in seen and len(seen) < 3:
+            seen.add(page)
+            context.append({**r, "text": pages[page]})
 
     answer = generate_answer(question, results)
 
     # One source per location, best match first
-    sources = {}
+    sources = []
     if "not available in the PDF" not in answer:
-        for r in results:
+        for r in context:
             page = r.get("page_number")
-            sources.setdefault(r["location"], {
+            sources.append({
                 "title": path.name if page else r["location"],
                 "page": page,
                 "excerpt": r["text"][:250] + "...",
@@ -53,5 +73,5 @@ def answer_question(file_path, question):
 
     return {
         "answer": answer,
-        "sources": list(sources.values()),
+        "sources": sources,
     }
